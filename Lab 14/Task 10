@@ -1,0 +1,183 @@
+Исходный фрагмент (с дефектом)
+python
+if weight < 5:  # дефект
+    return 1000
+return 1500
+
+
+
+
+> /usr/local/lib/python3.13/unittest/__main__.py(1)<module>()
+-> """Main entry point"""
+(Pdb) Breakpoint 1 at /home/claude/lab14_v10/solution.py:16
+(Pdb) > /home/claude/lab14_v10/solution.py(16)delivery_cost()
+-> if weight < 5:  # дефект: должно быть weight <= 5
+(Pdb) 5
+(Pdb) False
+(Pdb) > /home/claude/lab14_v10/solution.py(18)delivery_cost()
+-> return 1500
+(Pdb) --Return--
+> /home/claude/lab14_v10/solution.py(18)delivery_cost()->1500
+-> return 1500
+(Pdb)
+
+
+
+if weight <= 5:
+    return 1000
+return 1500
+
+
+
+"""Вариант 10. Стоимость доставки.
+
+Контракт:
+    delivery_cost(weight) -> int
+    Вход: вес в кг, положительное число (int или float, не bool).
+    Выход: 1000 тг при весе до 5 кг включительно, 1500 тг при весе выше 5 кг.
+    Вес <= 0, вес > 50 кг или не число -> ValueError.
+"""
+
+
+def delivery_cost(weight):
+    if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+        raise ValueError("Invalid input")
+    if weight <= 0 or weight > 50:
+        raise ValueError("Invalid input")
+    if weight <= 5:
+        return 1000
+    return 1500
+
+
+
+
+import unittest
+
+from solution import delivery_cost
+
+
+class DeliveryTests(unittest.TestCase):
+    def test_light(self):
+        self.assertEqual(delivery_cost(2), 1000)
+
+    def test_boundary_five(self):
+        self.assertEqual(delivery_cost(5), 1000)
+
+    def test_just_above_boundary(self):
+        self.assertEqual(delivery_cost(5.01), 1500)
+
+    def test_heavy(self):
+        self.assertEqual(delivery_cost(20), 1500)
+
+    def test_small_positive(self):
+        self.assertEqual(delivery_cost(0.1), 1000)
+
+    def test_zero_weight(self):
+        with self.assertRaises(ValueError):
+            delivery_cost(0)
+
+    def test_negative_weight(self):
+        with self.assertRaises(ValueError):
+            delivery_cost(-3)
+
+    def test_invalid_type(self):
+        with self.assertRaises(ValueError):
+            delivery_cost("5")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+
+
+
+test_boundary_five (test_solution.DeliveryTests.test_boundary_five) ... FAIL
+test_heavy (test_solution.DeliveryTests.test_heavy) ... ok
+test_invalid_type (test_solution.DeliveryTests.test_invalid_type) ... ok
+test_just_above_boundary (test_solution.DeliveryTests.test_just_above_boundary) ... ok
+test_light (test_solution.DeliveryTests.test_light) ... ok
+test_negative_weight (test_solution.DeliveryTests.test_negative_weight) ... ok
+test_small_positive (test_solution.DeliveryTests.test_small_positive) ... ok
+test_zero_weight (test_solution.DeliveryTests.test_zero_weight) ... ok
+
+======================================================================
+FAIL: test_boundary_five (test_solution.DeliveryTests.test_boundary_five)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/lab14_v10/test_solution.py", line 11, in test_boundary_five
+    self.assertEqual(delivery_cost(5), 1000)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1500 != 1000
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+FAILED (failures=1)
+
+
+
+
+
+test_boundary_five (test_solution.DeliveryTests.test_boundary_five) ... ok
+test_heavy (test_solution.DeliveryTests.test_heavy) ... ok
+test_invalid_type (test_solution.DeliveryTests.test_invalid_type) ... ok
+test_just_above_boundary (test_solution.DeliveryTests.test_just_above_boundary) ... ok
+test_light (test_solution.DeliveryTests.test_light) ... ok
+test_negative_weight (test_solution.DeliveryTests.test_negative_weight) ... ok
+test_small_positive (test_solution.DeliveryTests.test_small_positive) ... ok
+test_zero_weight (test_solution.DeliveryTests.test_zero_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.000s
+
+OK
+
+
+
+
+
+
+"""Творческое задание, вариант 10.
+
+Новое требование: доставка тяжелее 50 кг не поддерживается -> ValueError.
+Тест написан до изменения реализации.
+"""
+import unittest
+
+from solution import delivery_cost
+
+
+class MaxWeightTests(unittest.TestCase):
+    def test_exactly_fifty_allowed(self):
+        self.assertEqual(delivery_cost(50), 1500)
+
+    def test_above_fifty_rejected(self):
+        with self.assertRaises(ValueError):
+            delivery_cost(50.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+
+
+
+test_above_fifty_rejected (test_creative.MaxWeightTests.test_above_fifty_rejected) ... ok
+test_exactly_fifty_allowed (test_creative.MaxWeightTests.test_exactly_fifty_allowed) ... ok
+test_boundary_five (test_solution.DeliveryTests.test_boundary_five) ... ok
+test_heavy (test_solution.DeliveryTests.test_heavy) ... ok
+test_invalid_type (test_solution.DeliveryTests.test_invalid_type) ... ok
+test_just_above_boundary (test_solution.DeliveryTests.test_just_above_boundary) ... ok
+test_light (test_solution.DeliveryTests.test_light) ... ok
+test_negative_weight (test_solution.DeliveryTests.test_negative_weight) ... ok
+test_small_positive (test_solution.DeliveryTests.test_small_positive) ... ok
+test_zero_weight (test_solution.DeliveryTests.test_zero_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.000s
+
+OK
