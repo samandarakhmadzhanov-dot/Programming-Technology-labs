@@ -1,0 +1,6 @@
+Сценарий Вход	        Ожидаемый	  Фактический до	  Фактический после	    Статус до	      Статус после
+1	delivery_cost(2)	  1000	      1000	            1000	                PASS	          PASS            
+2	delivery_cost(5)	  1000	      1500	            1000	                FAIL	          PASS           
+3	delivery_cost(5.01)	1500	      1500	            1500	                PASS	          PASS           
+4	delivery_cost(0.1)	1000	      1000	            1000	                PASS	          PASS             
+5	delivery_cost(0)	  ValueError  ValueError	      ValueError	          PASS	          PASS
