@@ -1,0 +1,231 @@
+def pop(self):
+    if not self._items:
+        return None
+    return self._items.pop(0)  # дефект
+
+
+> /usr/local/lib/python3.13/unittest/__main__.py(1)<module>()
+-> """Main entry point"""
+(Pdb) Breakpoint 1 at /home/claude/lab14_v15/solution.py:21
+(Pdb) > /home/claude/lab14_v15/solution.py(21)pop()
+-> return self._items.pop(0)  # дефект: должно быть pop() (с конца)
+(Pdb) ['a', 'b', 'c']
+(Pdb) --Return--
+> /home/claude/lab14_v15/solution.py(21)pop()->'a'
+-> return self._items.pop(0)  # дефект: должно быть pop() (с конца)
+(Pdb) ['b', 'c']
+(Pdb)
+
+
+
+def pop(self):
+    if not self._items:
+        return None
+    return self._items.pop()
+
+
+
+"""Вариант 15. Стек действий.
+
+Контракт:
+    ActionStack() - пустой стек.
+    push(action) - добавляет действие на вершину.
+    pop() - извлекает и возвращает последнее добавленное действие (LIFO);
+            для пустого стека возвращает None.
+    peek() - возвращает верхнее действие без извлечения; для пустого None.
+"""
+
+
+class ActionStack:
+    def __init__(self):
+        self._items = []
+
+    def push(self, action):
+        self._items.append(action)
+
+    def pop(self):
+        if not self._items:
+            return None
+        return self._items.pop()
+
+    def peek(self):
+        if not self._items:
+            return None
+        return self._items[-1]
+
+
+
+import unittest
+
+from solution import ActionStack
+
+
+class ActionStackTests(unittest.TestCase):
+    def setUp(self):
+        # новый объект для каждого теста: тесты независимы
+        self.stack = ActionStack()
+
+    def test_push_pop_single(self):
+        self.stack.push("open")
+        self.assertEqual(self.stack.pop(), "open")
+
+    def test_lifo_order(self):
+        self.stack.push("a")
+        self.stack.push("b")
+        self.stack.push("c")
+        self.assertEqual(self.stack.pop(), "c")
+        self.assertEqual(self.stack.pop(), "b")
+        self.assertEqual(self.stack.pop(), "a")
+
+    def test_empty_returns_none(self):
+        self.assertIsNone(self.stack.pop())
+
+    def test_pop_until_empty(self):
+        self.stack.push("x")
+        self.stack.pop()
+        self.assertIsNone(self.stack.pop())
+
+    def test_push_after_pop(self):
+        self.stack.push("a")
+        self.stack.push("b")
+        self.stack.pop()
+        self.stack.push("c")
+        self.assertEqual(self.stack.pop(), "c")
+        self.assertEqual(self.stack.pop(), "a")
+
+    def test_independent_instances(self):
+        other = ActionStack()
+        self.stack.push("a")
+        self.assertIsNone(other.pop())
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+test_empty_returns_none (test_solution.ActionStackTests.test_empty_returns_none) ... ok
+test_independent_instances (test_solution.ActionStackTests.test_independent_instances) ... ok
+test_lifo_order (test_solution.ActionStackTests.test_lifo_order) ... FAIL
+test_pop_until_empty (test_solution.ActionStackTests.test_pop_until_empty) ... ok
+test_push_after_pop (test_solution.ActionStackTests.test_push_after_pop) ... FAIL
+test_push_pop_single (test_solution.ActionStackTests.test_push_pop_single) ... ok
+
+======================================================================
+FAIL: test_lifo_order (test_solution.ActionStackTests.test_lifo_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/lab14_v15/test_solution.py", line 19, in test_lifo_order
+    self.assertEqual(self.stack.pop(), "c")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'a' != 'c'
+- a
++ c
+
+
+======================================================================
+FAIL: test_push_after_pop (test_solution.ActionStackTests.test_push_after_pop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/lab14_v15/test_solution.py", line 36, in test_push_after_pop
+    self.assertEqual(self.stack.pop(), "c")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'b' != 'c'
+- b
++ c
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+FAILED (failures=2)
+
+
+
+
+test_empty_returns_none (test_solution.ActionStackTests.test_empty_returns_none) ... ok
+test_independent_instances (test_solution.ActionStackTests.test_independent_instances) ... ok
+test_lifo_order (test_solution.ActionStackTests.test_lifo_order) ... ok
+test_pop_until_empty (test_solution.ActionStackTests.test_pop_until_empty) ... ok
+test_push_after_pop (test_solution.ActionStackTests.test_push_after_pop) ... ok
+test_push_pop_single (test_solution.ActionStackTests.test_push_pop_single) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+
+
+
+
+
+
+"""Творческое задание, вариант 15.
+
+Новое требование: метод peek() возвращает верхнее действие, не извлекая его;
+для пустого стека возвращает None. Тест написан до реализации.
+"""
+import unittest
+
+from solution import ActionStack
+
+
+class PeekTests(unittest.TestCase):
+    def setUp(self):
+        self.stack = ActionStack()
+
+    def test_peek_does_not_remove(self):
+        self.stack.push("a")
+        self.stack.push("b")
+        self.assertEqual(self.stack.peek(), "b")
+        self.assertEqual(self.stack.pop(), "b")
+
+    def test_peek_empty(self):
+        self.assertIsNone(self.stack.peek())
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+test_peek_does_not_remove (test_creative.PeekTests.test_peek_does_not_remove) ... ERROR
+test_peek_empty (test_creative.PeekTests.test_peek_empty) ... ERROR
+
+======================================================================
+ERROR: test_peek_does_not_remove (test_creative.PeekTests.test_peek_does_not_remove)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/lab14_v15/test_creative.py", line 18, in test_peek_does_not_remove
+    self.assertEqual(self.stack.peek(), "b")
+                     ^^^^^^^^^^^^^^^
+AttributeError: 'ActionStack' object has no attribute 'peek'
+
+======================================================================
+ERROR: test_peek_empty (test_creative.PeekTests.test_peek_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/lab14_v15/test_creative.py", line 22, in test_peek_empty
+    self.assertIsNone(self.stack.peek())
+                      ^^^^^^^^^^^^^^^
+AttributeError: 'ActionStack' object has no attribute 'peek'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (errors=2)
+
+
+test_peek_does_not_remove (test_creative.PeekTests.test_peek_does_not_remove) ... ok
+test_peek_empty (test_creative.PeekTests.test_peek_empty) ... ok
+test_empty_returns_none (test_solution.ActionStackTests.test_empty_returns_none) ... ok
+test_independent_instances (test_solution.ActionStackTests.test_independent_instances) ... ok
+test_lifo_order (test_solution.ActionStackTests.test_lifo_order) ... ok
+test_pop_until_empty (test_solution.ActionStackTests.test_pop_until_empty) ... ok
+test_push_after_pop (test_solution.ActionStackTests.test_push_after_pop) ... ok
+test_push_pop_single (test_solution.ActionStackTests.test_push_pop_single) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.000s
+
+OK
