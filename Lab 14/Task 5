@@ -1,0 +1,136 @@
+Исходный фрагмент (с дефектом)
+python
+if a >= b and a >= c:
+    return a
+elif b > c:
+    return b
+return a  # дефект
+
+
+
+> /usr/local/lib/python3.13/unittest/__main__.py(1)<module>()
+-> """Main entry point"""
+(Pdb) Breakpoint 1 at /home/claude/lab14_v5/solution.py:20
+(Pdb) > /home/claude/lab14_v5/solution.py(20)max3()
+-> if a >= b and a >= c:
+(Pdb) 1
+(Pdb) 2
+(Pdb) 7
+(Pdb) False
+(Pdb) > /home/claude/lab14_v5/solution.py(22)max3()
+-> elif b > c:
+(Pdb) > /home/claude/lab14_v5/solution.py(24)max3()
+-> return a  # дефект: должно быть return c
+(Pdb) --Return--
+> /home/claude/lab14_v5/solution.py(24)max3()->1
+-> return a  # дефект: должно быть return c
+(Pdb)
+
+
+
+Исправленный фрагмент
+python
+if a >= b and a >= c:
+    return a
+elif b > c:
+    return b
+return c
+
+
+
+
+
+"""Вариант 5. Максимум трех чисел.
+
+Контракт:
+    max3(a, b, c) -> число
+    Вход: три числа (int или float, не bool, не NaN).
+    Выход: наибольшее из трех.
+    Некорректный вход (не число, bool, NaN) -> ValueError.
+"""
+
+
+def _check(x):
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise ValueError("Invalid input")
+    if x != x:  # NaN не равен самому себе
+        raise ValueError("Invalid input")
+
+
+def max3(a, b, c):
+    _check(a)
+    _check(b)
+    _check(c)
+    if a >= b and a >= c:
+        return a
+    elif b > c:
+        return b
+    return c
+
+
+
+
+import unittest
+
+from solution import max3
+
+
+class Max3Tests(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(max3(1, 5, 3), 5)
+
+    def test_max_first(self):
+        self.assertEqual(max3(9, 2, 4), 9)
+
+    def test_max_last(self):
+        self.assertEqual(max3(1, 2, 7), 7)
+
+    def test_all_equal(self):
+        self.assertEqual(max3(4, 4, 4), 4)
+
+    def test_negative(self):
+        self.assertEqual(max3(-5, -2, -9), -2)
+
+    def test_float(self):
+        self.assertAlmostEqual(max3(0.1, 0.3, 0.2), 0.3)
+
+    def test_invalid_string(self):
+        with self.assertRaises(ValueError):
+            max3(1, "2", 3)
+
+    def test_invalid_bool(self):
+        with self.assertRaises(ValueError):
+            max3(True, 2, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+
+
+
+"""Творческое задание, вариант 5.
+
+Новое требование: NaN недопустим как аргумент max3 -> ValueError.
+Причина: сравнения с NaN всегда False, и результат зависит от порядка
+аргументов (max3(nan, 1, 2) возвращал бы не то, что max3(1, 2, nan)).
+Тест написан до изменения реализации.
+"""
+import unittest
+
+from solution import max3
+
+
+class NanRequirementTests(unittest.TestCase):
+    def test_nan_first(self):
+        with self.assertRaises(ValueError):
+            max3(float("nan"), 1, 2)
+
+    def test_nan_last(self):
+        with self.assertRaises(ValueError):
+            max3(1, 2, float("nan"))
+
+
+if __name__ == "__main__":
+    unittest.main()
